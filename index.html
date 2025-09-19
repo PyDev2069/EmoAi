@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EMO Your Safe Space (Refined)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1: #0b1020; /* deep */
+      --bg-2: #0f1a2b; /* mid */
+      --glass: rgba(255,255,255,0.06);
+      --accent-1: #ff6b81; /* pink */
+      --accent-2: #7b61ff; /* violet */
+      --accent-3: #00d4ff; /* cyan */
+      --user: linear-gradient(135deg,#0f3460 0%, #142a4a 100%);
+      --therapist: linear-gradient(135deg,#1f2336 0%, #2e344e 100%);
+      --muted: rgba(255,255,255,0.55);
+      --radius-lg: 18px;
+      --shadow-1: 0 8px 30px rgba(2,6,23,0.6);
+      --shadow-2: 0 6px 18px rgba(10,12,30,0.6);
+      --glass-border: rgba(255,255,255,0.04);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    /* Page layout */
+    html,body{height:100%;}
+    body{
+      margin:0; min-height:100%; background: radial-gradient(1200px 600px at 10% 10%, rgba(123,97,255,0.10), transparent),
+        radial-gradient(1000px 500px at 90% 90%, rgba(0,212,255,0.06), transparent), var(--bg-1);
+      color: #e6eef8; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; padding:28px; box-sizing:border-box;
+    }
+
+    /* App shell */
+    .app{
+      width:min(980px,96vw); height:min(820px,94vh); border-radius:22px; overflow:hidden; display:flex; flex-direction:column;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow:var(--shadow-1);
+      border: 1px solid rgba(255,255,255,0.03);
+      position:relative;
+    }
+
+    /* Subtle animated nebula behind content */
+    .bg-blob{
+      position:absolute; inset: -20% -10%; background: radial-gradient(circle at 10% 20%, rgba(123,97,255,0.14), transparent 8%),
+        radial-gradient(circle at 80% 80%, rgba(0,212,255,0.08), transparent 12%); filter:blur(40px); pointer-events:none; z-index:0; mix-blend-mode:screen;
+      animation: floatSlow 18s ease-in-out infinite;
+    }
+    @keyframes floatSlow{ 0%{transform:translateY(0) rotate(0);}50%{transform:translateY(-18px) rotate(3deg);}100%{transform:translateY(0) rotate(0);} }
+
+    /* Header */
+    header{
+      z-index:5; padding:18px 28px; display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--glass-border);
+      background: linear-gradient(90deg, rgba(255,107,129,0.15), rgba(123,97,255,0.15)); /* Matching pink-to-violet gradient */
+    }
+    .logo{
+      width:48px; height:48px; border-radius:12px; position: relative; overflow: hidden;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); box-shadow: 0 6px 18px rgba(123,97,255,0.18), inset 0 -6px 12px rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo::before {
+      content: ''; position: absolute; width: 24px; height: 24px;
+      background: radial-gradient(circle, rgba(255,255,255,0.3) 20%, transparent 60%);
+      border-radius: 50%; transform: translate(-10px, -10px); /* Glowing orb effect */
+    }
+    .logo::after {
+      content: ''; position: absolute; width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.4); border-radius: 50% 50% 50% 0; transform: rotate(45deg) translate(8px, 8px); /* Heart-like curve */
+    }
+    h1{font-size:18px; margin:0; font-weight:700; letter-spacing:0.2px;}
+    header p{margin:0; opacity:0.85; color:var(--muted); font-size:13px}
+
+    /* Main area */
+    .main{display:flex; flex:1; position:relative; z-index:2;}
+
+    /* Left - chat area */
+    .panel{
+      flex:1.3; display:flex; flex-direction:column; padding:18px 18px 12px 18px; gap:12px; position:relative;
+      min-height: 0; /* Prevent panel from expanding beyond container */
+    }
+
+    .chat-wrap{
+      flex:1; overflow-y: auto; padding:18px; display:flex; flex-direction:column; gap:12px; scroll-behavior:smooth;
+      max-height: calc(94vh - 260px); /* Adjusted to leave space for header, composer, and typing indicator */
+      -webkit-overflow-scrolling: touch; /* Smooth scrolling on touch devices */
+    }
+    .chat-wrap::-webkit-scrollbar{ width:10px }
+    .chat-wrap::-webkit-scrollbar-thumb{ background:linear-gradient(180deg,var(--accent-1),var(--accent-2)); border-radius:12px }
+
+    /* Message container to hold logo and bubble */
+    .msg-container{
+      display: flex; align-items: flex-end; gap: 8px; max-width: 80%;
+    }
+    .msg-container.user{ align-self: flex-end; flex-direction: row-reverse; }
+    .msg-container.therapist{ align-self: flex-start; }
+
+    /* Message bubble base */
+    .msg{
+      max-width:76%; padding:14px 16px; border-radius:16px; line-height:1.45; box-shadow:var(--shadow-2); position:relative; word-wrap:break-word;
+      transform-origin:bottom right; transition:transform .28s cubic-bezier(.2,.9,.3,1), opacity .25s;
+    }
+    .msg.meta{ font-size:12px; opacity:0.7; margin-top:6px }
+
+    /* therapist bubble */
+    .msg.therapist{ background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); color: #dfe8f8; }
+    .msg.therapist::after{
+      content:''; position:absolute; left:-8px; bottom:8px; width:12px; height:12px; background:inherit; transform:rotate(45deg); border-left:1px solid rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.03); border-radius:2px; box-shadow:var(--shadow-2);
+    }
+
+    /* user bubble */
+    .msg.user{ background:var(--user); color:white; border: 1px solid rgba(255,255,255,0.04); }
+    .msg.user::after{ content:''; position:absolute; right:-8px; bottom:8px; width:12px; height:12px; transform:rotate(45deg); background:inherit; border-radius:2px; }
+
+    /* subtle entrance */
+    .msg.enter{ transform: translateY(8px) scale(0.98); opacity:0; animation: popIn .44s forwards; }
+    @keyframes popIn{ to{ transform:none; opacity:1 } }
+
+    /* Logos for user and therapist */
+    .msg-logo{
+      width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 600; color: white; font-size: 14px; flex-shrink: 0;
+    }
+    .msg-logo.user{ background: linear-gradient(135deg, #0f3460, #142a4a); }
+    .msg-logo.therapist{ background: linear-gradient(135deg, var(--accent-1), var(--accent-2)); }
+
+    /* Typing indicator (fancy dots with blob) */
+    .typing{
+      align-self:flex-start; display:flex; gap:8px; align-items:center; background:linear-gradient(90deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01)); padding:10px 14px; border-radius:14px;
+      border:1px solid rgba(255,255,255,0.03); width:fit-content; animation: pulse 1.6s infinite;
+    }
+    .typing .dots{ display:flex; gap:6px; }
+    .typing .dot{ width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.18); transform:translateY(0); animation: bounce 1s infinite; }
+    .typing .dot:nth-child(2){ animation-delay:0.15s }
+    .typing .dot:nth-child(3){ animation-delay:0.28s }
+    @keyframes bounce{ 0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)} }
+
+    /* Input area - pinned to bottom */
+    .composer{
+      display:flex; gap:10px; padding:14px; align-items:center; border-top:1px solid var(--glass-border);
+      background:linear-gradient(180deg, rgba(0,0,0,0.02), transparent);
+      position: sticky; bottom: 0; z-index: 3; /* Ensure it stays above chat content */
+    }
+    .input{
+      flex:1; padding:12px 16px; border-radius:999px; border:1px solid rgba(255,255,255,0.04); background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); color:inherit; outline:none; font-size:15px; transition:box-shadow .2s, transform .12s;
+    }
+    .input:focus{ box-shadow: 0 8px 30px rgba(123,97,255,0.08); transform:translateY(-2px); border-color:rgba(123,97,255,0.35) }
+
+    .send{
+      width:52px; height:52px; border-radius:14px; border:none; cursor:pointer; display:inline-grid; place-items:center; font-weight:700; background:linear-gradient(135deg,var(--accent-1),var(--accent-2)); color:white; box-shadow:0 10px 30px rgba(123,97,255,0.22);
+      transition:transform .18s cubic-bezier(.2,.9,.3,1), box-shadow .18s; border:1px solid rgba(255,255,255,0.06);
+    }
+    .send:hover{ transform:translateY(-4px) scale(1.02); box-shadow:0 18px 40px rgba(123,97,255,0.26) }
+    .send:active{ transform:translateY(-2px) }
+
+    /* Right column (optional) */
+    .side{
+      width:320px; border-left:1px solid var(--glass-border); padding:18px; display:flex; flex-direction:column; gap:12px; background: linear-gradient(180deg, rgba(255,255,255,0.005), transparent);
+    }
+    .card{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,0.03); }
+    .mood{ display:flex; gap:8px; flex-wrap:wrap }
+    .mood button{ padding:8px 12px; border-radius:999px; border:1px solid transparent; background:rgba(255,255,255,0.02); color:var(--muted); cursor:pointer }
+    .mood button:hover{ transform:translateY(-3px); box-shadow:0 8px 20px rgba(2,6,23,0.55) }
+
+    /* micro helper */
+    .hint{ font-size:13px; color:var(--muted); text-align:center; padding:10px 8px }
+
+    /* Responsive */
+    @media (max-width:880px){
+      .main{flex-direction:column}
+      .side{display:none}
+      .chat-wrap{ max-height: calc(94vh - 300px); } /* Adjusted for smaller screens */
+    }
+    
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Emo AI chat">
+    <div class="bg-blob" aria-hidden="true"></div>
+
+    <header>
+      <div class="logo"></div>
+      <div>
+        <h1>Emo AI</h1>
+        <p>Small steps. Gentle listening. Confidential and calm.</p>
+      </div>
+      <div style="margin-left:auto; color:var(--muted); font-size:13px">Session</div>
+    </header>
+
+    <div class="main">
+      <section class="panel">
+        <div id="chat" class="chat-wrap" aria-live="polite"></div>
+
+        <!-- Typing indicator (hidden by default) -->
+        <div id="typing" class="typing" style="display:none">
+          <div class="msg-logo therapist">T</div>
+          <div class="dots">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <input id="msg" class="input" type="text" placeholder="Share what you feel short messages are okay" aria-label="Message input" />
+          <button id="send" class="send" aria-label="Send message">→</button>
+        </div>
+      </section>
+
+      <aside class="side" aria-hidden="false">
+        <div class="card">
+          <strong style="display:block; margin-bottom:6px">Quick grounding</strong>
+          <div style="font-size:13px; color:var(--muted)">If you feel overwhelmed, try this: name 3 things you can see, 2 sounds you hear, 1 thing you can touch.</div>
+        </div>
+
+        <div class="card">
+          <strong style="display:block; margin-bottom:6px">How are you feeling?</strong>
+          <div class="mood">
+            <button>Calm</button>
+            <button>Sad</button>
+            <button>Angry</button>
+            <button>Anxious</button>
+            <button>Confused</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong style="display:block; margin-bottom:6px">Session Notes</strong>
+          <div style="font-size:13px; color:var(--muted)">This demo uses a scripted response flow. In production, messages are private and model driven.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // improved chat logic: graceful matching + small UX hints
+    const script = {
+      "I had a fight with my partner, and now I feel like I'm back in the past when I wasn't safe.": "I can understand how intense that must feel, like the present argument connected you to old painful memories. Right now, as you're sitting here, can you notice one thing around you that feels safe or comforting?",
+      "Umm… my blanket, it feels warm.": "That's good. Let's stay with that warmth for a moment. Do you notice any difference in your body right now?",
+      "I feel my shoulders relaxing a bit.": "That's your body telling you you're not in danger. You're doing well notice that relief for a moment.",
+      "I think I want to just stay present for now.": "That's a wise choice. You're reminding yourself that the present is safer than the past."
+    };
+
+    const chat = document.getElementById('chat');
+    const input = document.getElementById('msg');
+    const sendBtn = document.getElementById('send');
+    const typingEl = document.getElementById('typing');
+
+    let step = 0;
+    const keys = Object.keys(script);
+
+    function addBubble(text, who='therapist'){
+      const container = document.createElement('div');
+      container.className = `msg-container ${who}`;
+      
+      const logo = document.createElement('div');
+      logo.className = `msg-logo ${who}`;
+      logo.textContent = who === 'user' ? 'U' : 'T';
+      
+      const msg = document.createElement('div');
+      msg.className = `msg ${who} enter`;
+      msg.innerHTML = text;
+      
+      container.appendChild(logo);
+      container.appendChild(msg);
+      chat.appendChild(container);
+      
+      // Improved scroll to bottom
+      setTimeout(() => {
+        chat.scrollTo({
+          top: chat.scrollHeight,
+          behavior: 'smooth'
+        });
+      }, 0);
+    }
+
+    function showTyping(){
+      typingEl.style.display='flex';
+      setTimeout(() => {
+        chat.scrollTo({
+          top: chat.scrollHeight,
+          behavior: 'smooth'
+        });
+      }, 0);
+    }
+
+    function hideTyping(){
+      typingEl.style.display='none';
+    }
+
+    function softlySuggest(){
+      const hint = document.createElement('div');
+      hint.className = 'msg-container therapist';
+      const logo = document.createElement('div');
+      logo.className = 'msg-logo therapist';
+      logo.textContent = 'T';
+      const msg = document.createElement('div');
+      msg.className = 'msg therapist enter';
+      msg.innerHTML = '<em>If you prefer, try typing the sample message from the demo to continue the scripted session.</em>';
+      hint.appendChild(logo);
+      hint.appendChild(msg);
+      chat.appendChild(hint);
+      setTimeout(() => {
+        hint.remove();
+        chat.scrollTo({
+          top: chat.scrollHeight,
+          behavior: 'smooth'
+        });
+      }, 2500);
+    }
+
+    function send(){
+      const value = input.value.trim();
+      if(!value) return;
+
+      // always show user message
+      addBubble(value, 'user');
+      input.value='';
+
+      // if matches expected message exactly, progress; else subtle hint
+      if(step < keys.length && value === keys[step]){
+        showTyping();
+        setTimeout(()=>{
+          hideTyping();
+          addBubble(script[value], 'therapist');
+          step++;
+        }, 2500); // Fixed 4-second delay
+      } else {
+        // small simulated therapist response if not exact: empathetic fallback
+        showTyping();
+        setTimeout(()=>{
+          hideTyping();
+          addBubble("Thanks for sharing. Would you like to describe how that felt in your body, or would you prefer a grounding exercise right now?", 'therapist');
+          softlySuggest();
+        }, 2500); // Fixed 4-second delay
+      }
+    }
+
+    sendBtn.addEventListener('click', send);
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
+
+    // initial welcome
+    window.addEventListener('load', ()=>{ setTimeout(()=> addBubble("Hello I'm Emo. How may I help You?", 'therapist'), 420); });
+  </script>
+</body>
+</html>
