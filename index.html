@@ -232,114 +232,76 @@
   </div>
 
   <script>
-    // improved chat logic: graceful matching + small UX hints
-    const script = {
-      "I had a fight with my partner, and now I feel like I'm back in the past when I wasn't safe.": "I can understand how intense that must feel, like the present argument connected you to old painful memories. Right now, as you're sitting here, can you notice one thing around you that feels safe or comforting?",
-      "Umm… my blanket, it feels warm.": "That's good. Let's stay with that warmth for a moment. Do you notice any difference in your body right now?",
-      "I feel my shoulders relaxing a bit.": "That's your body telling you you're not in danger. You're doing well notice that relief for a moment.",
-      "I think I want to just stay present for now.": "That's a wise choice. You're reminding yourself that the present is safer than the past."
-    };
+  const script = {
+    "I had a fight with my partner, and now I feel like I'm back in the past when I wasn't safe.": 
+      "I can understand how intense that must feel, like the present argument connected you to old painful memories. Right now, as you're sitting here, can you notice one thing around you that feels safe or comforting?",
+    "Umm… my blanket, it feels warm.": 
+      "That's good. Let's stay with that warmth for a moment. Do you notice any difference in your body right now?",
+    "I feel my shoulders relaxing a bit.": 
+      "That's your body telling you you're not in danger. You're doing well notice that relief for a moment.",
+    "I think I want to just stay present for now.": 
+      "That's a wise choice. You're reminding yourself that the present is safer than the past."
+  };
 
-    const chat = document.getElementById('chat');
-    const input = document.getElementById('msg');
-    const sendBtn = document.getElementById('send');
-    const typingEl = document.getElementById('typing');
+  const chat = document.getElementById('chat');
+  const input = document.getElementById('msg');
+  const sendBtn = document.getElementById('send');
+  const typingEl = document.getElementById('typing');
 
-    let step = 0;
-    const keys = Object.keys(script);
+  function addBubble(text, who='therapist'){
+    const container = document.createElement('div');
+    container.className = `msg-container ${who}`;
 
-    function addBubble(text, who='therapist'){
-      const container = document.createElement('div');
-      container.className = `msg-container ${who}`;
-      
-      const logo = document.createElement('div');
-      logo.className = `msg-logo ${who}`;
-      logo.textContent = who === 'user' ? 'U' : 'T';
-      
-      const msg = document.createElement('div');
-      msg.className = `msg ${who} enter`;
-      msg.innerHTML = text;
-      
-      container.appendChild(logo);
-      container.appendChild(msg);
-      chat.appendChild(container);
-      
-      // Improved scroll to bottom
-      setTimeout(() => {
-        chat.scrollTo({
-          top: chat.scrollHeight,
-          behavior: 'smooth'
-        });
-      }, 0);
-    }
+    const logo = document.createElement('div');
+    logo.className = `msg-logo ${who}`;
+    logo.textContent = who === 'user' ? 'U' : 'T';
 
-    function showTyping(){
-      typingEl.style.display='flex';
-      setTimeout(() => {
-        chat.scrollTo({
-          top: chat.scrollHeight,
-          behavior: 'smooth'
-        });
-      }, 0);
-    }
+    const msg = document.createElement('div');
+    msg.className = `msg ${who} enter`;
+    msg.innerHTML = text;
 
-    function hideTyping(){
-      typingEl.style.display='none';
-    }
+    container.appendChild(logo);
+    container.appendChild(msg);
+    chat.appendChild(container);
 
-    function softlySuggest(){
-      const hint = document.createElement('div');
-      hint.className = 'msg-container therapist';
-      const logo = document.createElement('div');
-      logo.className = 'msg-logo therapist';
-      logo.textContent = 'T';
-      const msg = document.createElement('div');
-      msg.className = 'msg therapist enter';
-      msg.innerHTML = '<em>If you prefer, try typing the sample message from the demo to continue the scripted session.</em>';
-      hint.appendChild(logo);
-      hint.appendChild(msg);
-      chat.appendChild(hint);
-      setTimeout(() => {
-        hint.remove();
-        chat.scrollTo({
-          top: chat.scrollHeight,
-          behavior: 'smooth'
-        });
-      }, 2500);
-    }
+    setTimeout(() => {
+      chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
+    }, 0);
+  }
 
-    function send(){
-      const value = input.value.trim();
-      if(!value) return;
+  function showTyping(){
+    typingEl.style.display='flex';
+    chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' });
+  }
 
-      // always show user message
-      addBubble(value, 'user');
-      input.value='';
+  function hideTyping(){
+    typingEl.style.display='none';
+  }
 
-      // if matches expected message exactly, progress; else subtle hint
-      if(step < keys.length && value === keys[step]){
-        showTyping();
-        setTimeout(()=>{
-          hideTyping();
-          addBubble(script[value], 'therapist');
-          step++;
-        }, 2500); // Fixed 4-second delay
-      } else {
-        // small simulated therapist response if not exact: empathetic fallback
-        showTyping();
-        setTimeout(()=>{
-          hideTyping();
-          addBubble("Thanks for sharing. Would you like to describe how that felt in your body, or would you prefer a grounding exercise right now?", 'therapist');
-          softlySuggest();
-        }, 2500); // Fixed 4-second delay
-      }
-    }
+  function send(){
+    const value = input.value.trim();
+    if(!value) return;
 
-    sendBtn.addEventListener('click', send);
-    input.addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
+    addBubble(value, 'user');
+    input.value='';
 
-    // initial welcome
-    window.addEventListener('load', ()=>{ setTimeout(()=> addBubble("Hello I'm Emo. How may I help You?", 'therapist'), 420); });
-  </script>
+    const response = script[value] || 
+      "Thanks for sharing. Can you tell me more about what you’re noticing in yourself right now?";
+
+    showTyping();
+    setTimeout(() => {
+      hideTyping();
+      addBubble(response, 'therapist');
+    }, 2500); // 1 sec delay before therapist responds
+  }
+
+  sendBtn.addEventListener('click', send);
+  input.addEventListener('keydown', e => { if(e.key==='Enter') send(); });
+
+  // Initial welcome
+  window.addEventListener('load', () => {
+    setTimeout(() => addBubble("👋 Hello, I'm Emo. How are you feeling today?", 'therapist'), 600);
+  });
+</script>
 </body>
 </html>
